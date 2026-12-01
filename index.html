@@ -127,7 +127,31 @@ main{padding:14px max(5vw,16px) calc(110px + env(safe-area-inset-bottom));max-wi
 {
 const COUNTIES=[["基隆市",25.13,121.74,"北部"],["臺北市",25.05,121.55,"北部"],["新北市",25.01,121.46,"北部"],["桃園市",24.99,121.30,"北部"],["新竹市",24.80,120.97,"北部"],["新竹縣",24.75,121.10,"北部"],["宜蘭縣",24.70,121.75,"北部"],["苗栗縣",24.50,120.85,"中部"],["臺中市",24.15,120.68,"中部"],["彰化縣",24.05,120.52,"中部"],["南投縣",23.90,120.85,"中部"],["雲林縣",23.70,120.43,"中部"],["嘉義市",23.48,120.45,"南部"],["嘉義縣",23.45,120.30,"南部"],["臺南市",23.00,120.21,"南部"],["高雄市",22.63,120.30,"南部"],["屏東縣",22.55,120.55,"南部"],["花蓮縣",23.98,121.60,"東部"],["臺東縣",22.76,121.14,"東部"],["澎湖縣",23.57,119.58,"離島"],["金門縣",24.44,118.32,"離島"],["連江縣",26.16,119.95,"離島"]];
 const AREAS=["北部","中部","南部","東部","離島"];
-const TYPES=["小吃","牛肉麵","拉麵","日式","韓式","火鍋","燒肉","熱炒","早午餐","咖啡廳","甜點","麵包","西式","南洋","中式餐館","素食","酒吧","其他"];
+const JPREFS=[["北海道",43.06,141.35,"北海道"],["青森縣",40.82,140.74,"東北"],["岩手縣",39.70,141.15,"東北"],["宮城縣",38.27,140.87,"東北"],["秋田縣",39.72,140.10,"東北"],["山形縣",38.24,140.36,"東北"],["福島縣",37.75,140.47,"東北"],["茨城縣",36.34,140.45,"關東"],["栃木縣",36.57,139.88,"關東"],["群馬縣",36.39,139.06,"關東"],["埼玉縣",35.86,139.65,"關東"],["千葉縣",35.61,140.12,"關東"],["東京都",35.69,139.69,"關東"],["神奈川縣",35.45,139.64,"關東"],["新潟縣",37.90,139.02,"中部"],["富山縣",36.70,137.21,"中部"],["石川縣",36.59,136.63,"中部"],["福井縣",36.07,136.22,"中部"],["山梨縣",35.66,138.57,"中部"],["長野縣",36.65,138.18,"中部"],["岐阜縣",35.39,136.72,"中部"],["靜岡縣",34.98,138.38,"中部"],["愛知縣",35.18,136.91,"中部"],["三重縣",34.73,136.51,"近畿"],["滋賀縣",35.00,135.87,"近畿"],["京都府",35.02,135.76,"近畿"],["大阪府",34.69,135.52,"近畿"],["兵庫縣",34.69,135.18,"近畿"],["奈良縣",34.69,135.83,"近畿"],["和歌山縣",34.23,135.17,"近畿"],["鳥取縣",35.50,134.24,"中國"],["島根縣",35.47,133.05,"中國"],["岡山縣",34.66,133.93,"中國"],["廣島縣",34.40,132.46,"中國"],["山口縣",34.19,131.47,"中國"],["德島縣",34.07,134.56,"四國"],["香川縣",34.34,134.04,"四國"],["愛媛縣",33.84,132.77,"四國"],["高知縣",33.56,133.53,"四國"],["福岡縣",33.61,130.42,"九州・沖繩"],["佐賀縣",33.25,130.30,"九州・沖繩"],["長崎縣",32.74,129.87,"九州・沖繩"],["熊本縣",32.79,130.74,"九州・沖繩"],["大分縣",33.24,131.61,"九州・沖繩"],["宮崎縣",31.91,131.42,"九州・沖繩"],["鹿兒島縣",31.56,130.56,"九州・沖繩"],["沖繩縣",26.21,127.68,"九州・沖繩"]];
+const JP_AREAS=["北海道","東北","關東","中部","近畿","中國","四國","九州・沖繩"];
+const JPN=JPREFS.map(k=>k[0]);
+const toJa=t=>t.replace(/縣/g,"県").replace(/靜/g,"静").replace(/廣/g,"広").replace(/德/g,"徳").replace(/兒/g,"児").replace(/繩/g,"縄");
+const fromJa=t=>String(t||"").replace(/県/g,"縣").replace(/静/g,"靜").replace(/広/g,"廣").replace(/徳/g,"德").replace(/児/g,"兒").replace(/縄/g,"繩");
+const fixJP=c=>{c=fromJa(c).trim();if(JPN.includes(c))return c;const k=JPREFS.find(k=>k[0]!=="北海道"&&k[0].replace(/[都府縣]$/,"")===c);return k?k[0]:""};
+const jpRegion=c=>(JPREFS.find(k=>k[0]===c)||[])[3]||"";
+const JPRE=new RegExp("("+JPN.map(a=>{const b=toJa(a);return a===b?a:a+"|"+b}).join("|")+")");
+const nearestJP=(lat,lng)=>{let b="",d=1e9;for(const k of JPREFS){const e=(k[1]-lat)**2+(k[2]-lng)**2;if(e<d){d=e;b=k[0]}}return d<1.5?b:""};
+const CC=it=>(it&&it.country)||"台灣";
+const geoCC=(lat,lng)=>(lat>21.8&&lat<25.5&&lng>119.2&&lng<122.2)||(lat>24.3&&lat<24.6&&lng>118.1&&lng<118.6)||(lat>25.9&&lat<26.4&&lng>119.8&&lng<120.6)?"台灣":(lat>24&&lat<46&&lng>122.8&&lng<146.5)?"日本":"";
+const PJ=(lng,lat)=>[(lng-128.5)*20,(45.8-lat)*24];
+const unPJ=(x,y)=>[x/20+128.5,45.8-y/24];
+const JCOAST=[
+[[141.94,45.52],[142.6,44.8],[143.5,44.2],[144.4,44.0],[145.3,44.3],[145.1,43.6],[145.8,43.35],[144.4,42.95],[143.3,42.0],[142.2,42.5],[141.0,42.4],[140.9,42.55],[140.4,42.1],[140.95,41.75],[140.1,41.4],[139.9,42.2],[140.3,43.2],[141.3,43.2],[141.6,43.9],[141.6,44.8]],
+[[140.9,41.5],[141.45,41.4],[141.5,40.6],[141.95,40.0],[142.07,39.5],[141.7,38.9],[141.0,38.3],[141.0,37.0],[140.8,36.5],[140.85,35.75],[140.4,35.15],[139.85,34.9],[139.95,35.45],[139.6,35.25],[139.15,35.1],[138.85,34.6],[138.75,35.1],[138.2,34.65],[137.0,34.6],[136.9,35.0],[136.6,34.6],[136.9,34.3],[136.2,33.9],[135.75,33.45],[135.1,33.9],[135.2,34.3],[135.4,34.65],[134.7,34.75],[133.9,34.45],[133.0,34.3],[132.4,34.3],[131.9,33.95],[130.9,33.95],[131.4,34.4],[132.1,34.85],[132.7,35.45],[133.3,35.55],[134.3,35.55],[135.3,35.65],[135.7,35.5],[136.0,35.75],[136.1,36.25],[136.7,36.9],[136.8,37.4],[137.3,37.5],[137.0,36.8],[137.6,36.95],[138.5,37.3],[139.1,37.95],[139.55,38.6],[139.8,39.1],[140.0,39.9],[140.0,40.6],[139.9,40.85],[140.35,41.25],[140.7,40.9]],
+[[134.6,34.2],[134.75,33.8],[134.2,33.25],[133.6,33.45],[133.0,32.75],[132.5,33.0],[132.0,33.35],[132.6,33.9],[133.0,34.05],[133.5,34.3],[134.0,34.35]],
+[[130.9,33.95],[131.2,33.6],[131.7,33.6],[131.9,32.9],[131.6,32.4],[131.45,31.9],[131.35,31.4],[131.1,31.0],[130.65,31.0],[130.5,31.4],[130.2,31.25],[130.2,31.8],[130.35,32.1],[130.55,32.6],[130.2,32.75],[129.85,32.7],[129.6,33.2],[129.9,33.5],[130.4,33.6]],
+[[128.25,26.85],[127.95,26.6],[127.65,26.2],[127.7,26.08],[127.85,26.25],[128.0,26.4],[128.3,26.65]]];
+const jCoastPath=JCOAST.map(poly=>"M"+poly.map(p=>PJ(...p).map(v=>v.toFixed(1)).join(",")).join("L")+"Z").join("");
+const VIEWS_JP={"全日本":"0 0 360 365","北海道":"215 0 140 115","東北":"195 95 100 125","關東":"190 200 70 70","中部":"140 168 95 108","近畿":"108 235 66 68","中國四國":"40 236 92 84","九州":"10 278 72 86","沖繩":"-24 446 28 34"};
+const miniVB=(cc,lat)=>cc==="日本"?(lat!=null&&lat<27.5?VIEWS_JP["沖繩"]:VIEWS_JP["全日本"]):VIEWS["全台"];
+const inArea=(it,a)=>{const c=CC(it);if(a.startsWith("@"))return it.county===a.slice(1);if(a==="JP")return c==="日本";if(a.startsWith("JP:"))return c==="日本"&&jpRegion(it.county)===a.slice(3);if(a==="國外")return c!=="台灣"&&c!=="日本";return c==="台灣"&&areaOf(it.county)===a};
+
+const TYPES=["小吃","牛肉麵","拉麵","日式","韓式","火鍋","燒肉","熱炒","早午餐","咖啡廳","甜點","麵包","西式","南洋","中式餐館","素食","酒吧","壽司","居酒屋","燒鳥","丼飯","烏龍蕎麥","其他"];
 const COAST=[[121.54,25.30],[121.75,25.15],[122.00,25.01],[121.85,24.85],[121.86,24.60],[121.70,24.30],[121.62,23.98],[121.50,23.50],[121.38,23.10],[121.15,22.75],[120.98,22.45],[120.90,22.25],[120.85,21.90],[120.73,21.95],[120.70,22.10],[120.60,22.37],[120.45,22.47],[120.27,22.62],[120.18,22.90],[120.10,23.05],[120.08,23.30],[120.14,23.38],[120.15,23.60],[120.20,23.80],[120.32,24.05],[120.50,24.25],[120.62,24.50],[120.80,24.70],[120.92,24.85],[121.03,25.02],[121.18,25.10],[121.40,25.18]];
 const VIEWS={"全台":"-6 0 228 405","北部":"80 5 135 115","中部":"20 90 130 140","南部":"0 205 112 195","東部":"88 68 120 272"};
 const $=id=>document.getElementById(id);
@@ -137,7 +161,7 @@ const unP=(x,y)=>[x/100+119.95,25.45-y/110];
 const areaOf=c=>(COUNTIES.find(k=>k[0]===c)||[])[3]||"國外";
 const nearest=(lat,lng)=>{let b=null,d=1e9;for(const k of COUNTIES){const e=(k[1]-lat)**2+(k[2]-lng)**2;if(e<d){d=e;b=k[0]}}return d<0.6?b:""};
 const stars=n=>{n=Math.max(0,Math.min(10,Math.round(+n||0)));return n?"★".repeat(n)+"☆".repeat(10-n):""};
-const VERSION="2026-11-23d";
+const VERSION="2026-12-01a";
 const hashS=t=>{let h=5381;for(const ch of String(t))h=((h*33)^ch.codePointAt(0))>>>0;return h.toString(36)};
 const ME_K="foodpocket.me";
 const getMe=()=>{try{return localStorage.getItem(ME_K)||""}catch(e){return ""}};
@@ -179,7 +203,7 @@ async function connect(){
   },e=>{clearTimeout(timer);col=null;$("sync").textContent="雲端無法使用，改存在這台裝置";items=loadLocal();render()});
 }
 
-const tw=t=>String(t||"").replace(/臺/g,"台").toLowerCase();
+const tw=t=>fromJa(String(t||"")).replace(/臺/g,"台").replace(/区/g,"區").replace(/渋/g,"澀").replace(/沢/g,"澤").replace(/浜/g,"濱").replace(/桜/g,"櫻").replace(/黒/g,"黑").replace(/鉄/g,"鐵").replace(/竜/g,"龍").replace(/鶏/g,"雞").replace(/栄/g,"榮").toLowerCase();
 const nk=t=>tw(t).replace(/[\s·・()（）]/g,"");
 const same=(a,b)=>nk(a.name)===nk(b.name)&&(!a.county||!b.county||a.county===b.county);
 /* 同一家店只顯示一筆：我的那筆為主，朋友的評價掛在下面 */
@@ -194,7 +218,7 @@ function filtered(){
   let r=groups().filter(g=>{const it=g.p;
     return (fStatus==="all"||(fStatus==="friend"?!g.mine:g.mine&&g.mine.status===fStatus))
     &&(!fWho||(fWho==="@me"?g.mine:g.fr.some(f=>f.owner===fWho)))
-    &&(!a||(a.startsWith("@")?it.county===a.slice(1):(it.country&&it.country!=="台灣"?a==="國外":areaOf(it.county)===a)))
+    &&(!a||inArea(it,a))
     &&(!t||it.type===t)
     &&(!$("fMine").checked||g.mine)
     &&(!op||($("fMine").checked?[g.mine]:[g.mine,...g.fr]).filter(x=>x&&x.status==="been"&&x.rating).some(x=>{const v=x.rating;return op==="ge"?v>=sc:op==="gt"?v>sc:op==="eq"?v===sc:op==="le"?v<=sc:v<sc}))
@@ -208,8 +232,12 @@ function where(it){return it.country&&it.country!=="台灣"?[it.country,it.count
 function fillFilters(){
   const a=$("fArea").value,t=$("fType").value;
   const used=[...new Set(items.map(i=>i.county).filter(Boolean))];
-  $("fArea").innerHTML=`<option value="">全部地區</option>`+AREAS.map(x=>`<option value="${x}">${x}</option>`).join("")+(items.some(i=>i.country&&i.country!=="台灣")?`<option value="國外">國外</option>`:"")
-   +`<optgroup label="縣市">`+COUNTIES.filter(k=>used.includes(k[0])).map(k=>`<option value="@${k[0]}">${k[0]}</option>`).join("")+`</optgroup>`;
+  const jpUsed=JP_AREAS.filter(r=>items.some(i=>CC(i)==="日本"&&jpRegion(i.county)===r));
+  const hasJP=items.some(i=>CC(i)==="日本"),hasOther=items.some(i=>CC(i)!=="台灣"&&CC(i)!=="日本");
+  $("fArea").innerHTML=`<option value="">全部地區</option><optgroup label="台灣">`+AREAS.map(x=>`<option value="${x}">${x}</option>`).join("")+`</optgroup>`
+   +(hasJP?`<optgroup label="日本"><option value="JP">日本全部</option>`+jpUsed.map(r=>`<option value="JP:${r}">${r}</option>`).join("")+`</optgroup>`:"")
+   +(hasOther?`<option value="國外">其他國家</option>`:"")
+   +`<optgroup label="縣市">`+COUNTIES.filter(k=>used.includes(k[0])).map(k=>`<option value="@${k[0]}">${k[0]}</option>`).join("")+JPREFS.filter(k=>used.includes(k[0])).map(k=>`<option value="@${k[0]}">${k[0]}</option>`).join("")+`</optgroup>`;
   const ts=[...new Set([...TYPES.filter(x=>items.some(i=>i.type===x)),...items.map(i=>i.type).filter(Boolean)])];
   $("fType").innerHTML=`<option value="">全部類型</option>`+ts.map(x=>`<option>${esc(x)}</option>`).join("");
   $("fArea").value=a;$("fType").value=t;
@@ -238,23 +266,27 @@ function cardHTML(g){
   ${g.fr.map(frLine).join("")}</button>`;
 }
 function mapSVG(list,vb,opts={}){
+  const jp=opts.cc==="日本",PP=jp?PJ:P;
   const [,, vw]=vb.split(" ").map(Number),r=vw/55;
-  const pins=list.filter(g=>g.p.lat!=null&&g.p.lng!=null).map(g=>{const i=g.p,[x,y]=P(i.lng,i.lat),on=selPin===g.id;
+  const pins=list.filter(g=>g.p.lat!=null&&g.p.lng!=null&&(jp?CC(g.p)==="日本":CC(g.p)!=="日本")).map(g=>{const i=g.p,[x,y]=PP(i.lng,i.lat),on=selPin===g.id;
     const fill=!g.mine?"#f2b705":g.mine.status==="been"?"#1f6f96":"#8fcbe6",dot=!g.mine?"#3a2a00":g.mine.status==="been"?"#f2b705":"#1f5a78";
     return `<g data-pin="${esc(g.id)}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${r*2.2}" fill="transparent"/><path d="M${x} ${y}c${-r} ${-r*1.4} ${-r*1.3} ${-r*2} ${-r*1.3} ${-r*2.6}a${r*1.3} ${r*1.3} 0 0 1 ${r*2.6} 0c0 ${r*.6} ${-r*.3} ${r*1.2} ${-r*1.3} ${r*2.6}z" fill="${fill}" stroke="#fff" stroke-width="${r*.25}" ${on?`transform="translate(${x} ${y}) scale(1.5) translate(${-x} ${-y})"`:""}/><circle cx="${x}" cy="${y-r*2.6}" r="${r*.45}" fill="${dot}"/></g>`}).join("");
-  return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet" ${opts.id?`id="${opts.id}"`:""} role="img" aria-label="台灣地圖"><path d="${coastPath}" style="fill:var(--land);stroke:var(--coast)" stroke-width="${vw/220}" stroke-linejoin="round"/>${COUNTIES.filter(k=>k[2]>119.9).map(k=>{const [x,y]=P(k[2],k[1]);return `<text x="${x}" y="${y}" font-size="${vw/34}" style="fill:var(--lbl)" text-anchor="middle">${k[0].replace(/[市縣]$/,"")}</text>`}).join("")}${pins}${opts.mark?(()=>{const [x,y]=P(opts.mark[1],opts.mark[0]);return `<circle cx="${x}" cy="${y}" r="${r*1.1}" fill="#1f6f96" stroke="#fff" stroke-width="${r*.3}"/>`})():""}</svg>`;
+  const labels=jp?(vw<170?JPREFS.map(k=>{const [x,y]=PJ(k[2],k[1]);return `<text x="${x}" y="${y}" font-size="${vw/30}" style="fill:var(--lbl)" text-anchor="middle">${k[0]==="北海道"?k[0]:k[0].replace(/[都府縣]$/,"")}</text>`}).join(""):"")
+    :COUNTIES.filter(k=>k[2]>119.9).map(k=>{const [x,y]=P(k[2],k[1]);return `<text x="${x}" y="${y}" font-size="${vw/34}" style="fill:var(--lbl)" text-anchor="middle">${k[0].replace(/[市縣]$/,"")}</text>`}).join("");
+  return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet" ${opts.id?`id="${opts.id}"`:""} role="img" aria-label="${jp?"日本":"台灣"}地圖"><path d="${jp?jCoastPath:coastPath}" style="fill:var(--land);stroke:var(--coast)" stroke-width="${vw/220}" stroke-linejoin="round"/>${labels}${pins}${opts.mark?(()=>{const [x,y]=PP(opts.mark[1],opts.mark[0]);return `<circle cx="${x}" cy="${y}" r="${r*1.1}" fill="#1f6f96" stroke="#fff" stroke-width="${r*.3}"/>`})():""}</svg>`;
 }
-let mapView="全台",mapVB=VIEWS["全台"],mapDragged=false;
+let mapCC="台灣",mapView="全台",mapVB=VIEWS["全台"],mapDragged=false;
+const curViews=()=>mapCC==="日本"?VIEWS_JP:VIEWS;
 function renderMap(r){
-  const off=r.filter(g=>g.p.lat==null||g.p.lng==null).length;
+  const off=r.filter(g=>(mapCC==="日本"?CC(g.p)==="日本":CC(g.p)==="台灣")&&(g.p.lat==null||g.p.lng==null)).length;
   const sel=r.find(g=>g.id===selPin);
-  $("main").innerHTML=`<div class="chips" style="margin-bottom:10px">${Object.keys(VIEWS).map(k=>`<button class="chip" data-mv="${k}" aria-pressed="${mapView===k}">${k}</button>`).join("")}</div>
-  <div class="mapwrap">${mapSVG(r,mapVB,{id:"bigMap"})}<div class="zoom"><button data-zm="in" aria-label="放大">＋</button><button data-zm="out" aria-label="縮小">－</button></div>${sel?`<div class="pop">${cardHTML(sel)}</div>`:""}</div>
+  $("main").innerHTML=`<div class="chips" style="margin-bottom:8px">${["台灣","日本"].map(k=>`<button class="chip" data-mc="${k}" aria-pressed="${mapCC===k}">${k}</button>`).join("")}</div><div class="chips" style="margin-bottom:10px">${Object.keys(curViews()).map(k=>`<button class="chip" data-mv="${k}" aria-pressed="${mapView===k}">${k}</button>`).join("")}</div>
+  <div class="mapwrap">${mapSVG(r,mapVB,{id:"bigMap",cc:mapCC})}<div class="zoom"><button data-zm="in" aria-label="放大">＋</button><button data-zm="out" aria-label="縮小">－</button></div>${sel?`<div class="pop">${cardHTML(sel)}</div>`:""}</div>
   <p class="mapnote">兩指縮放、單指拖曳地圖。深藍＝我去過，淺藍＝我想去，黃色＝只有朋友去過。點圖釘看店家。${off?`有 ${off} 家還沒有座標，編輯時貼上 Google 地圖網址或在小地圖點選位置就會出現。`:""}</p>`;
   bindMap();
 }
 const vbArr=()=>mapVB.split(" ").map(Number);
-function zoomAt(f,cx,cy){let [x,y,w,h]=vbArr();const nw=Math.min(300,Math.max(5,w*f)),k=nw/w;
+function zoomAt(f,cx,cy){let [x,y,w,h]=vbArr();const nw=Math.min(420,Math.max(4,w*f)),k=nw/w;
   if(cx==null){cx=x+w/2;cy=y+h/2}
   mapVB=[cx-(cx-x)*k,cy-(cy-y)*k,w*k,h*k].map(v=>+v.toFixed(3)).join(" ");}
 function bindMap(){
@@ -272,7 +304,7 @@ function bindMap(){
     if(a.length===1&&st.d==null){const dx=a[0].x-st.x,dy=a[0].y-st.y;if(!moved&&Math.abs(dx)+Math.abs(dy)>6){moved=true;try{s.setPointerCapture(e.pointerId)}catch(_){}}if(!moved)return;
       mapVB=[st.v[0]-dx*st.u,st.v[1]-dy*st.u,st.v[2],st.v[3]].map(v=>+v.toFixed(3)).join(" ");apply()}
     else if(a.length>=2&&st.d!=null){moved=true;const [p1,p2]=a,d=Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,f=st.d/d;
-      const nw=Math.min(300,Math.max(5,st.v[2]*f)),k=nw/st.v[2];const mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;
+      const nw=Math.min(420,Math.max(4,st.v[2]*f)),k=nw/st.v[2];const mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;
       const cx=st.m.x-(mx-st.mx)*st.u*k,cy=st.m.y-(my-st.my)*st.u*k;
       mapVB=[cx-(st.m.x-st.v[0])*k,cy-(st.m.y-st.v[1])*k,st.v[2]*k,st.v[3]*k].map(v=>+v.toFixed(3)).join(" ");apply()}});
   const end=e=>{pts.delete(e.pointerId);if(pts.size)begin();else{st=null;if(moved){mapDragged=true;setTimeout(()=>mapDragged=false,350);settle()}}};
@@ -286,7 +318,7 @@ function bindMap(){
 let draft=null;
 function openForm(it){
   draft=it?JSON.parse(JSON.stringify(it)):{id:newId(),name:"",status:"want",country:"台灣",county:"",district:"",type:"",rating:0,r10:true,price:0,pros:"",cons:"",note:"",address:"",lat:null,lng:null,url:"",created:Date.now()};
-  const d=draft,tw=d.country==="台灣";
+  const d=draft,cc=d.country||"台灣",tw=cc==="台灣",isJP=cc==="日本",isOther=!tw&&!isJP;
   $("sheet").innerHTML=`<h2>${items.some(x=>x.id===d.id)?"編輯店家":"新增店家"}</h2>
   <div class="f"><div class="row" style="justify-content:space-between"><label for="iLink">Google 地圖分享內容（選填）</label><button type="button" class="btn ghost" style="min-height:40px;padding:0 14px" data-act="paste">貼上</button></div><textarea id="iLink" style="min-height:64px" placeholder="在 Google 地圖按「分享」→「拷貝」，整段貼上；也可以貼座標如 25.04, 121.51">${esc(d.url)}</textarea><span class="hint" id="linkHint">貼上後會自動帶入店名、地址、縣市和區域。</span></div>
   <div class="f"><label for="iName">店名</label><input type="text" id="iName" value="${esc(d.name)}" autocomplete="off"></div>
@@ -296,14 +328,14 @@ function openForm(it){
     <div class="f"><label for="iPros">優點</label><textarea id="iPros" placeholder="湯頭濃、份量大…">${esc(d.pros)}</textarea></div>
     <div class="f"><label for="iCons">缺點</label><textarea id="iCons" placeholder="要排隊、偏鹹…">${esc(d.cons)}</textarea></div>
   </div>
-  <div class="two"><div class="f"><label for="iCountry">國家</label><input type="text" id="iCountry" value="${esc(d.country)}"></div>
-  <div class="f"><label for="iCounty">縣市</label>${tw?`<select id="iCounty"><option value="">請選擇</option>${COUNTIES.map(k=>`<option ${d.county===k[0]?"selected":""}>${k[0]}</option>`).join("")}</select>`:`<input type="text" id="iCounty" value="${esc(d.county)}" placeholder="城市">`}</div></div>
-  <div class="two"><div class="f"><label for="iDist">區域／商圈</label><input type="text" id="iDist" value="${esc(d.district)}" placeholder="大安區、逢甲…"></div>
+  <div class="two"><div class="f"><label for="iCountry">國家</label><select id="iCountry"><option ${tw?"selected":""}>台灣</option><option ${isJP?"selected":""}>日本</option><option value="其他" ${isOther?"selected":""}>其他國家</option></select>${isOther?`<input type="text" id="iCountryOther" value="${esc(cc==="其他"?"":cc)}" placeholder="國家名稱，如 韓國" style="margin-top:6px">`:""}</div>
+  <div class="f"><label for="iCounty">${isJP?"都道府縣":tw?"縣市":"城市"}</label>${tw?`<select id="iCounty"><option value="">請選擇</option>${COUNTIES.map(k=>`<option ${d.county===k[0]?"selected":""}>${k[0]}</option>`).join("")}</select>`:isJP?`<select id="iCounty"><option value="">請選擇</option>${JP_AREAS.map(r=>`<optgroup label="${r}">${JPREFS.filter(k=>k[3]===r).map(k=>`<option ${d.county===k[0]?"selected":""}>${k[0]}</option>`).join("")}</optgroup>`).join("")}</select>`:`<input type="text" id="iCounty" value="${esc(d.county)}" placeholder="城市">`}</div></div>
+  <div class="two"><div class="f"><label for="iDist">區域／商圈</label><input type="text" id="iDist" value="${esc(d.district)}" placeholder="${isJP?"澀谷區、心齋橋…":"大安區、逢甲…"}"></div>
   <div class="f"><label for="iPrice">價位</label><select id="iPrice">${["未填","$ 平價","$$ 中等","$$$ 偏高","$$$$ 高級"].map((l,n)=>`<option value="${n}" ${d.price==n?"selected":""}>${l}</option>`).join("")}</select></div></div>
   <div class="f"><span class="lab">類型</span><div class="chips" style="flex-wrap:wrap">${TYPES.map(t=>`<button type="button" class="chip" data-ty="${t}" aria-pressed="${d.type===t}">${t}</button>`).join("")}</div><input type="text" id="iType" placeholder="或自己輸入類型" value="${TYPES.includes(d.type)?"":esc(d.type)}"></div>
   <div class="f"><label for="iAddr">地址</label><input type="text" id="iAddr" value="${esc(d.address||"")}" placeholder="自動帶入，也可以自己填"></div>
   <div class="f"><label for="iNote">備註</label><textarea id="iNote" placeholder="必點、營業時間、跟誰去…">${esc(d.note)}</textarea></div>
-  ${tw?`<div class="f"><span class="lab">位置</span><div class="mini" id="mini">${mapSVG([],VIEWS["全台"],{id:"miniSvg",mark:d.lat!=null?[d.lat,d.lng]:null})}</div><span class="hint" id="posHint">${d.lat!=null?`已設定座標 ${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}`:"點小地圖大概標出位置，或貼上連結自動帶入。"}</span></div>`:""}
+  ${tw||isJP?`<div class="f"><span class="lab">位置</span><div class="mini" id="mini">${mapSVG([],miniVB(cc,d.lat),{id:"miniSvg",cc,mark:d.lat!=null?[d.lat,d.lng]:null})}</div><span class="hint" id="posHint">${d.lat!=null?`已設定座標 ${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}`:"點小地圖大概標出位置，或貼上連結自動帶入。"}</span></div>`:""}
   <div class="acts"><button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="save">儲存</button></div>`;
   $("ov").classList.add("on");
   let lt;$("iLink").addEventListener("input",()=>{clearTimeout(lt);lt=setTimeout(onLink,500)});
@@ -312,8 +344,12 @@ const hint=t=>{const h=$("linkHint");if(h)h.textContent=t};
 const ADDR=/(?:\d{3,6})?\s*((?:臺|台)(?:北|中|南|東)(?:市|縣)|(?:新北|桃園|高雄|基隆|新竹|嘉義)市|(?:新竹|苗栗|彰化|南投|雲林|嘉義|屏東|宜蘭|花蓮|澎湖|金門|連江)縣)\s*([^\s\d縣市]{1,3}?[區鄉鎮市])?[^\n]*/;
 function setIf(id,v){const e=$(id);if(e&&v&&!e.value.trim())e.value=v}
 async function osm(path){const r=await fetch("https://nominatim.openstreetmap.org/"+path+"&format=jsonv2&addressdetails=1&accept-language=zh-TW");if(!r.ok)throw 0;return r.json()}
-function fromOsm(a){if(!a)return;const c=fixC(a.city||a.county||a.state);
-  if(a.country_code&&a.country_code!=="tw"&&a.country){$("iCountry").value=a.country;return}
+function fromOsm(a){if(!a)return;const code=a.country_code;
+  if(code==="jp"){ensureCountry("日本");const pf=fixJP(a.province||a.state||"");const sel=$("iCounty");if(pf&&sel&&!sel.value)sel.value=pf;
+    const city=a.city||a.town||a.village||"";setIf("iDist",a.city_district||a.suburb||city);
+    const road=[a.suburb||a.quarter||a.neighbourhood||"",a.road||"",a.house_number||""].join("");if(road)setIf("iAddr",[pf,city,road].join(""));return}
+  if(code&&code!=="tw"&&a.country){ensureCountry(a.country);setIf("iCounty",a.city||a.town||a.state||"");return}
+  const c=fixC(a.city||a.county||a.state);
   const sel=$("iCounty");if(c&&sel&&!sel.value)sel.value=c;
   setIf("iDist",a.suburb||a.city_district||a.town||a.township||a.village||"");
   const road=[a.road,a.house_number?a.house_number+"號":""].filter(Boolean).join("");
@@ -322,7 +358,14 @@ let linkSeq=0;
 const CTY=/(?:臺|台)(?:北|中|南|東)(?:市|縣)|(?:新北|桃園|高雄|基隆|新竹|嘉義)市|(?:新竹|苗栗|彰化|南投|雲林|嘉義|屏東|宜蘭|花蓮|澎湖|金門|連江)縣/;
 /* 拆開 Google 的「地址＋店名＋樓層」黏在一起的字串 */
 function parseQ(t){
-  t=String(t||"").trim();const i=t.search(CTY);if(i<0)return {name:"",address:""};
+  t=String(t||"").trim();const i=t.search(CTY),ji=t.search(JPRE);
+  if(ji>=0&&(i<0||ji<i)){
+    const pre=t.slice(0,ji).replace(/日本[、,，\s]*/g,"").replace(/〒?\s*\d{3}[-－]\d{4}/g,"").replace(/^[\s,，、]+|[\s,，、]+$/g,"").trim(),body=t.slice(ji);
+    const am=body.match(/^(.*[0-9０-９](?:[0-9０-９]|[−\-ー－‐]|丁目|番地|番|号|號)*)(.*)$/);
+    if(!am)return {name:pre,address:body.trim()};
+    const rest=am[2].replace(/^[\s,，、]+|[\s,，、]+$/g,"");
+    return {name:pre||rest,address:am[1].trim()};}
+  if(i<0)return {name:"",address:""};
   const pre=t.slice(0,i).replace(/\d{3,6}\s*$/,"").trim(),body=t.slice(i);
   const hm=body.match(/^(.*?\d+(?:[之-]\d+)?號(?:之\d+)?)(.*)$/);
   if(!hm)return {name:pre,address:body.trim()};
@@ -352,7 +395,7 @@ async function onLink(){
   const m=raw.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||raw.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||raw.match(/[?&](?:q|ll|query|destination|center)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i)||raw.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/);
   const n=raw.match(/\/place\/([^\/@?\s]+)/);
   let name=n?(()=>{try{return decodeURIComponent(n[1].replace(/\+/g," "))}catch(e){return ""}})():"";
-  let addrLine=lines.find(x=>ADDR.test(x)||/\d+號/.test(x))||"";
+  let addrLine=lines.find(x=>ADDR.test(x)||JPRE.test(x)||/\d+號/.test(x))||"";
   const qm=!m&&url.match(/[?&](?:q|query|destination)=([^&]+)/);
   if(qm){let qt="";try{qt=decodeURIComponent(qm[1].replace(/\+/g," "))}catch(e){}const pq=parseQ(qt);
     if(pq.address&&!addrLine)addrLine=pq.address;if(pq.name&&!name)name=pq.name;
@@ -360,21 +403,27 @@ async function onLink(){
   if(!name)name=lines.find(x=>x!==addrLine&&!/^-?\d+\.\d+\s*,/.test(x))||"";
   setIf("iName",name);
   const found=[];if(name)found.push("店名");
-  if(addrLine){const am=addrLine.match(ADDR);const addr=addrLine.replace(/^\d{3,6}\s*/,"");setIf("iAddr",addr);found.push("地址");
+  const jm=addrLine&&addrLine.match(JPRE),isJPaddr=jm&&(addrLine.search(CTY)<0||addrLine.indexOf(jm[0])<addrLine.search(CTY));
+  if(isJPaddr){ensureCountry("日本");addrLine=addrLine.slice(addrLine.indexOf(jm[0]));setIf("iAddr",addrLine);found.push("地址");
+    const pf=fixJP(jm[0]);const sel=$("iCounty");if(pf&&sel&&!sel.value)sel.value=pf;
+    const dm=addrLine.slice(jm[0].length).match(/^([^\d０-９\s、,，]{1,6}?[市区區町村])/);if(dm)setIf("iDist",dm[1]);found.push("都道府縣")}
+  else if(addrLine){const am=addrLine.match(ADDR);const addr=addrLine.replace(/^\d{3,6}\s*/,"");setIf("iAddr",addr);found.push("地址");
     if(am){const c=fixC(am[1]);const sel=$("iCounty");if(c&&sel&&!sel.value)sel.value=c;if(am[2])setIf("iDist",am[2]);found.push("縣市")}}
   if(m){setPos(+m[1],+m[2]);found.push("位置");hint("已帶入"+found.join("、")+"，正在查詢地址…");
     try{const j=await osm(`reverse?lat=${m[1]}&lon=${m[2]}&zoom=18`);if(seq!==linkSeq)return;fromOsm(j.address);hint("已帶入"+found.join("、")+"、地址 ✓（地址資料來自 OpenStreetMap）")}
     catch(e){hint("已帶入"+found.join("、")+" ✓")}return}
   if(addrLine){hint("已帶入"+found.join("、")+"，正在找座標…");
-    const q=addrLine.replace(/^\d{3,6}\s*/,"").replace(/\d+樓.*$/,"").replace(/[之-]\d+號/,"號").replace(/([區鄉鎮市])[^\d\s路街道段巷弄]{1,4}?[里村]/,"$1");
-    try{let j=await osm(`search?q=${encodeURIComponent(q)}&countrycodes=tw&limit=1`);
-      if(!j.length)j=await osm(`search?q=${encodeURIComponent(q.replace(/\d+[巷弄號].*$/,""))}&countrycodes=tw&limit=1`);
+    const ccode=isJPaddr?"jp":"tw";
+    const q=isJPaddr?addrLine:addrLine.replace(/^\d{3,6}\s*/,"").replace(/\d+樓.*$/,"").replace(/[之-]\d+號/,"號").replace(/([區鄉鎮市])[^\d\s路街道段巷弄]{1,4}?[里村]/,"$1");
+    const q2=isJPaddr?q.replace(/[0-9０-９].*$/,""):q.replace(/\d+[巷弄號].*$/,"");
+    try{let j=await osm(`search?q=${encodeURIComponent(q)}&countrycodes=${ccode}&limit=1`);
+      if(!j.length&&q2&&q2!==q)j=await osm(`search?q=${encodeURIComponent(q2)}&countrycodes=${ccode}&limit=1`);
       if(seq!==linkSeq)return;
       if(j.length){setPos(+(+j[0].lat).toFixed(5),+(+j[0].lon).toFixed(5));hint("已帶入"+found.join("、")+"、位置 ✓（位置可能是附近，可點小地圖微調）")}
       else hint("已帶入"+found.join("、")+" ✓，找不到精確座標，可點小地圖標位置")}
     catch(e){hint("已帶入"+found.join("、")+" ✓")}return}
   if(name&&url&&!SHORT.test(raw)){hint("已帶入店名，正在用店名找地址…");
-    try{const j=await osm(`search?q=${encodeURIComponent(name)}&countrycodes=tw&limit=1`);if(seq!==linkSeq)return;
+    try{const cq=CC(draft)==="日本"?"&countrycodes=jp":CC(draft)==="台灣"?"&countrycodes=tw,jp":"";const j=await osm(`search?q=${encodeURIComponent(name)}${cq}&limit=1`);if(seq!==linkSeq)return;
       if(j.length){setPos(+(+j[0].lat).toFixed(5),+(+j[0].lon).toFixed(5));fromOsm(j[0].address);hint("已帶入店名，地址和位置是用店名查的，請確認是不是這家（資料來自 OpenStreetMap）");return}}
     catch(e){}
     if(seq!==linkSeq)return;
@@ -383,13 +432,16 @@ async function onLink(){
   if(SHORT.test(raw))hint("短網址展開失敗，請稍後再試；或在電腦瀏覽器打開後複製網址列的長網址。");
   else hint(found.length?"已帶入"+found.join("、")+" ✓":"沒讀到地點資訊，連結仍會存下來。");
 }
+function ensureCountry(cc){if(!draft||!$("iCountry"))return;if(CC(draft)===cc)return;collect();draft.country=cc;
+  if(cc==="日本"&&!fixJP(draft.county))draft.county="";if(cc==="台灣"&&!fixC(draft.county))draft.county="";openForm(draft)}
 function setPos(lat,lng){
-  draft.lat=lat;draft.lng=lng;const tw=draft.country==="台灣";
-  if(tw){const c=nearest(lat,lng);const sel=$("iCounty");if(c&&sel&&!sel.value)sel.value=c;
-    if($("mini")){$("mini").innerHTML=mapSVG([],VIEWS["全台"],{id:"miniSvg",mark:[lat,lng]});$("posHint").textContent=`已設定座標 ${lat.toFixed(4)}, ${lng.toFixed(4)}`}}
+  const g=geoCC(lat,lng);if(g&&g!==CC(draft)){draft.lat=lat;draft.lng=lng;ensureCountry(g)}
+  draft.lat=lat;draft.lng=lng;const cc=CC(draft);
+  if(cc==="台灣"||cc==="日本"){const c=cc==="日本"?nearestJP(lat,lng):nearest(lat,lng);const sel=$("iCounty");if(c&&sel&&!sel.value)sel.value=c;
+    if($("mini")){$("mini").innerHTML=mapSVG([],miniVB(cc,lat),{id:"miniSvg",cc,mark:[lat,lng]});$("posHint").textContent=`已設定座標 ${lat.toFixed(4)}, ${lng.toFixed(4)}`}}
 }
 function collect(){
-  const d=draft;d.name=$("iName").value.trim();d.country=$("iCountry").value.trim()||"台灣";d.county=$("iCounty").value.trim();d.district=$("iDist").value.trim();d.address=$("iAddr").value.trim();
+  const d=draft;d.name=$("iName").value.trim();const cs=$("iCountry").value;d.country=cs==="其他"?((($("iCountryOther")||{}).value||"").trim()||"其他"):cs;d.county=$("iCounty").value.trim();d.district=$("iDist").value.trim();d.address=$("iAddr").value.trim();
   d.price=+$("iPrice").value;d.note=$("iNote").value.trim();const ct=$("iType").value.trim();if(ct)d.type=ct;
   if($("iPros")){d.pros=$("iPros").value.trim();d.cons=$("iCons").value.trim()}
   d.updated=Date.now();return d;
@@ -448,7 +500,7 @@ function fromText(name,text){
 function mkItem(raw,id,owner){
   const it={id,owner:owner||"",srcId:owner?String(raw.id||""):"",name:String(raw.name||"").trim(),status:raw.status==="been"?"been":"want",country:raw.country||"台灣",county:raw.county||"",district:raw.district||"",type:raw.type||"",rating:raw.r10?(+raw.rating||0):Math.min(10,(+raw.rating||0)*2),r10:true,price:+raw.price||0,pros:raw.pros||"",cons:raw.cons||"",note:raw.note||"",address:raw.address||"",lat:raw.lat!=null?+raw.lat:null,lng:raw.lng!=null?+raw.lng:null,url:raw.url||"",created:+raw.created||Date.now(),updated:+raw.updated||+raw.created||0};
   if(it.lat==null&&it.url){const m=it.url.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||it.url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);if(m){it.lat=+m[1];it.lng=+m[2]}}
-  if(it.lat!=null&&!it.county&&it.country==="台灣")it.county=nearest(it.lat,it.lng);
+  if(it.lat!=null){const g=geoCC(it.lat,it.lng);if(g&&!raw.country)it.country=g;if(!it.county)it.county=it.country==="日本"?nearestJP(it.lat,it.lng):it.country==="台灣"?nearest(it.lat,it.lng):""}
   return it;
 }
 /* 合併規則：不刪除任何資料；新的店新增；兩邊都有的，保留「最後修改時間」較新的那筆 */
@@ -479,12 +531,13 @@ function toast(msg,act,fn){$("toastMsg").textContent=msg;$("toastAct").textConte
 document.addEventListener("click",async e=>{
   const t=e.target.closest("button,[data-pin],a");
   if(e.target===$("ov")){close();return}
-  if(e.target.closest("#miniSvg")&&draft){const s=$("miniSvg"),pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(s.getScreenCTM().inverse());const [lng,lat]=unP(p.x,p.y);setPos(+lat.toFixed(5),+lng.toFixed(5));return}
+  if(e.target.closest("#miniSvg")&&draft){const s=$("miniSvg"),pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(s.getScreenCTM().inverse());const [lng,lat]=(CC(draft)==="日本"?unPJ:unP)(p.x,p.y);setPos(+lat.toFixed(5),+lng.toFixed(5));return}
   if(mapDragged&&e.target.closest("#bigMap"))return;
   if(!t)return;const ds=t.dataset;
   if(ds.st){fStatus=ds.st;render()}
   else if(ds.who!==undefined&&t.classList.contains("chip")&&!draft){fWho=ds.who;render()}
-  else if(ds.mv){mapView=ds.mv;mapVB=VIEWS[ds.mv];selPin=null;render()}
+  else if(ds.mc){mapCC=ds.mc;mapView=Object.keys(curViews())[0];mapVB=curViews()[mapView];selPin=null;render()}
+  else if(ds.mv){mapView=ds.mv;mapVB=curViews()[ds.mv];selPin=null;render()}
   else if(ds.zm){zoomAt(ds.zm==="in"?1/1.4:1.4);render()}
   else if(ds.pin){selPin=selPin===ds.pin?null:ds.pin;render()}
   else if(ds.open)openDetail(ds.open);
